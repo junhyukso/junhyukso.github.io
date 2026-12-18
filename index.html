@@ -638,9 +638,9 @@
           }
 
           var tr = a.closest('tr');
-          var titleEl = tr ? tr.querySelector('papertitle') : null;
-          if (titleEl) {
-            var paperTitle = titleEl.textContent.replace(/\s+/g, ' ').trim();
+          var titles = tr ? tr.querySelectorAll('papertitle') : [];
+          if (titles.length === 1) {
+            var paperTitle = titles[0].textContent.replace(/\s+/g, ' ').trim();
             if (a.querySelector('papertitle')) {
               track('paper_click', { paper_title: paperTitle, link_type: 'title' });
             } else if (['Paper', 'arXiv', 'Code', 'Page', 'Colab'].indexOf(text) !== -1) {
