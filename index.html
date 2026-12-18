@@ -604,5 +604,75 @@
         </td>
       </tr>
     </table>
+    <script>
+      (function () {
+        function track(eventName, params) {
+          if (typeof gtag === 'function') {
+            gtag('event', eventName, params || {});
+          }
+        }
+
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest('a');
+          if (!a) return;
+
+          var href = a.getAttribute('href') || '';
+          var text = (a.textContent || '').replace(/\s+/g, ' ').trim();
+
+          if (href.indexOf('JunhyukSo_CV.pdf') !== -1) {
+            track('cv_download', { file_name: 'JunhyukSo_CV.pdf' });
+            return;
+          }
+
+          if (href.indexOf('mailto:') === 0) {
+            track('profile_click', { label: 'email' });
+            return;
+          }
+          if (href.indexOf('scholar.google.com/citations?user=uYE7vtEAAAAJ') !== -1) {
+            track('profile_click', { label: 'google_scholar' });
+            return;
+          }
+          if (href.indexOf('linkedin.com/in/junhyuk-so') !== -1) {
+            track('profile_click', { label: 'linkedin' });
+            return;
+          }
+
+          var tr = a.closest('tr');
+          var titleEl = tr ? tr.querySelector('papertitle') : null;
+          if (titleEl) {
+            var paperTitle = titleEl.textContent.replace(/\s+/g, ' ').trim();
+            if (a.querySelector('papertitle')) {
+              track('paper_click', { paper_title: paperTitle, link_type: 'title' });
+            } else if (['Paper', 'arXiv', 'Code', 'Page', 'Colab'].indexOf(text) !== -1) {
+              track('paper_click', { paper_title: paperTitle, link_type: text.toLowerCase() });
+            } else if (text) {
+              track('coauthor_click', { coauthor_name: text, paper_title: paperTitle });
+            }
+          }
+        });
+
+        var thresholds = [25, 50, 75, 100];
+        var fired = {};
+        var ticking = false;
+        window.addEventListener('scroll', function () {
+          if (ticking) return;
+          ticking = true;
+          window.requestAnimationFrame(function () {
+            ticking = false;
+            var doc = document.documentElement;
+            var scrollable = doc.scrollHeight - window.innerHeight;
+            if (scrollable <= 0) return;
+            var pct = Math.min(100, Math.round((window.scrollY / scrollable) * 100));
+            for (var i = 0; i < thresholds.length; i++) {
+              var t = thresholds[i];
+              if (pct >= t && !fired[t]) {
+                fired[t] = true;
+                track('scroll_depth', { percent_scrolled: t });
+              }
+            }
+          });
+        }, { passive: true });
+      })();
+    </script>
   </body>
 </html>
